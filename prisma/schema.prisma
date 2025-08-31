@@ -1,0 +1,153 @@
+generator client {
+    provider        = "prisma-client-js"
+    previewFeatures = ["fullTextSearch"]
+    seed            = "node prisma/seed.js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+enum ProjectRoleType {
+    MANAGER
+    TEAM_LEAD
+    DEVELOPER
+}
+
+// Weekly report status Enums
+enum WeeklyStatusRetortStatus {
+    GREEN
+    AMBER
+    RED
+}
+
+// Weekly retort Row Status Enum
+enum WeeklyStatusReportRowStatus {
+    NEW
+    INPROGRESS
+    PENDING
+    COMPLETED
+    ONHOLD
+}
+
+// Session Type
+enum SessionType {
+    LOGIN
+    CHANGE_PASSWORD
+}
+
+// User Mode
+model User {
+    id                Int                 @id @default(autoincrement())
+    name              String
+    email             String              @unique
+    password          String
+    createdAt         DateTime            @default(now())
+    updatedAt         DateTime            @default(now())
+    UserRoleMap       UserRoleMap[]
+    ProjectDependence ProjectDependence[]
+    TimeSheet         TimeSheet[]
+    Session           Session[]
+}
+
+model Session {
+    id        Int         @id @default(autoincrement())
+    userId    Int
+    user      User        @relation(fields: [userId], references: [id])
+    token     String
+    type      SessionType @default(LOGIN)
+    expiresAt DateTime
+    createdAt DateTime    @default(now())
+    updatedAt DateTime    @default(now())
+}
+
+// Role Mode
+model Role {
+    id          Int           @id @default(autoincrement())
+    name        String
+    label       String
+    UserRoleMap UserRoleMap[]
+    createdAt   DateTime      @default(now())
+    updatedAt   DateTime      @default(now())
+}
+
+// Junction Table for User and Role Model
+model UserRoleMap {
+    id        Int      @id @default(autoincrement())
+    userId    Int
+    user      User     @relation(fields: [userId], references: [id])
+    roleId    Int
+    role      Role     @relation(fields: [roleId], references: [id])
+    createdAt DateTime @default(now())
+    updatedAt DateTime @default(now())
+}
+
+// List of Project => Master Table
+model Project {
+    id                Int                 @id @default(autoincrement())
+    title             String              @unique
+    label             String
+    ProjectDependence ProjectDependence[]
+    createdAt         DateTime            @default(now())
+    updatedAt         DateTime            @default(now())
+    TimeSheetRows     TimeSheetRows[]
+}
+
+// List of Users depended for the project
+// Project Manger is responsible to weekly time sheet => He is the Participant for Updating the Weekly time sheet
+model ProjectDependence {
+    id        Int             @id @default(autoincrement())
+    projectId Int
+    project   Project         @relation(fields: [projectId], references: [id])
+    userId    Int
+    user      User            @relation(fields: [userId], references: [id])
+    roleType  ProjectRoleType
+    createdAt DateTime        @default(now())
+    updatedAt DateTime        @default(now())
+}
+
+// All the List of Weekly Status Report of a Project
+model WeeklyStatusReport {
+    id        Int                      @id @default(autoincrement())
+    title     String                   @unique
+    status    WeeklyStatusRetortStatus @default(GREEN)
+    createdAt DateTime                 @default(now())
+    updatedAt DateTime                 @default(now())
+}
+
+// Project Report Table data
+model WeeklyStatusReportRows {
+    id        Int                         @id @default(autoincrement())
+    module    String
+    feature   String
+    details   String
+    status    WeeklyStatusReportRowStatus @default(INPROGRESS)
+    estimated DateTime
+    actual    DateTime
+    comment   String
+    data      Json // row data stored as JSON (e.g. {"col1": "value", "col2": "value2"})
+    createdAt DateTime                    @default(now())
+    updatedAt DateTime                    @default(now())
+}
+
+// User Time sheet
+model TimeSheet {
+    id        Int      @id @default(autoincrement())
+    userId    Int
+    user      User     @relation(fields: [userId], references: [id])
+    createdAt DateTime @default(now())
+    updatedAt DateTime @default(now())
+}
+
+// User Time sheet Rows
+model TimeSheetRows {
+    id          Int      @id @default(autoincrement())
+    projectId   Int
+    project     Project  @relation(fields: [projectId], references: [id])
+    name        String
+    description String
+    duration    Int
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @default(now())
+}
