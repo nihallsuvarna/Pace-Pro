@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { NextRequest } from "next/server";
 
-export async function checkUserSession(userId: number) {
+export async function checkUserSession(request: NextRequest) {
   try {
-    // Check if User Id exists
-    if (!userId) {
-      return null;
-    }
+    // Check if User Id exists in cookies
+    const userId = request.cookies.get("userId")?.value;
+    console.log(userId, "token");
 
     // Check the session of the User
     const session = await prisma.session.findFirst({

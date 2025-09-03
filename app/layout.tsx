@@ -24,10 +24,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <div className="bg-[#233050] text-white" style={{ fontFamily: "Roboto, sans-serif" }}>
+          {children}
+        </div>
       </body>
     </html>
   );

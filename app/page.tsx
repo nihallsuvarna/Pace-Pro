@@ -1,10 +1,11 @@
 "use client";
 
-import "./global.css";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { isValidEmail } from "../utils/isValidEmail";
 import axios from "axios";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPeopleGroup } from "@fortawesome/free-solid-svg-icons";
 
 export default function Page() {
   const router = useRouter();
@@ -39,7 +40,7 @@ export default function Page() {
   };
 
   return (
-    <div className="flex items-center justify-center h-screen space-x-8 bg-(--main-bg-color)">
+    <div className="flex items-center justify-center h-screen space-x-8 text-black">
       {/* Right Side*/}{" "}
       <div className="flex flex-col items-center justify-center gap-10 p-6 bg-white rounded-lg shadow-lg">
         <div className="flex flex-col items-center gap-4">
@@ -63,7 +64,7 @@ export default function Page() {
           />
         </div>
         <button
-          className="border border-(--primary-blue) w-100 p-2 bg-(--primary-blue) text-white cursor-pointer hover:bg-blue-600 transition-colors duration-300 rounded-sm"
+          className="border border-[#4a8ecd] w-100 p-2 bg-[#4a8ecd] text-white cursor-pointer hover:bg-blue-600 transition-colors duration-300 rounded-sm"
           onClick={handleSubmit}
         >
           Submit
@@ -71,8 +72,14 @@ export default function Page() {
       </div>
       {/* Left Side*/}{" "}
       <div>
-        <h1 className="text-2xl font-bold text-white">Welcome to Pace Pro</h1>
-        <p className="mt-2 text-[#df5179]">Your one-stop solution for managing your projects efficiently.</p>
+        <h1 className="text-2xl font-bold text-[#df5179]">
+          Welcome to{" "}
+          <span className="rounded p-2 bg-[#df5179] text-white">
+            {" "}
+            <FontAwesomeIcon icon={faPeopleGroup} /> Vrddhi-Pro{" "}
+          </span>
+        </h1>
+        <p className="mt-2 text-[#fff]">Your one-stop solution for managing your projects efficiently.</p>
       </div>
     </div>
   );

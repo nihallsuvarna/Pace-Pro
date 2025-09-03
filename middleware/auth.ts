@@ -3,14 +3,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
+import { checkUserSession } from "@/lib/auth";
 
 export interface JWTPayload {
   id: string;
   email: string;
-  roles: Array<{
+  UserRoleMap: Array<{
     id: string;
     name: string;
     label: string;
+    iat: number;
+    uat: number;
   }>;
   iat: number;
   exp: number;
@@ -51,10 +54,10 @@ export async function verifyJWT(request: NextRequest) {
  * @param handler Function
  * @returns
  */
-export function withAuth(handler: (request: NextRequest, user: JWTPayload) => Promise<NextResponse> | NextResponse) {
+export function withAuth(handler: (request: NextRequest, user: unknown) => Promise<NextResponse> | NextResponse) {
   return async (request: NextRequest) => {
     // Check if the User is logged In
-    const user = await verifyJWT(request);
+    const user = await verifySession(request);
 
     if (!user) {
       // Return Failure Message if not logged In
@@ -71,22 +74,22 @@ export function withAuth(handler: (request: NextRequest, user: JWTPayload) => Pr
  * @param requiredRoles
  * @returns
  */
-export function withRole(handler: (request: NextRequest, user: JWTPayload) => Promise<NextResponse> | NextResponse, requiredRoles: string[]) {
+export function withRole(handler: (request: NextRequest, user: unknown) => Promise<NextResponse> | NextResponse, requiredRoles: string[]) {
   return async (request: NextRequest) => {
     // Check if User logged In
-    const user = await verifyJWT(request);
+    const user = await checkUserSession(request);
     console.log(user, "withRole");
     if (!user) {
       // Return Failure Message if not logged In
       return NextResponse.json({ message: "Unauthorized", status: 401 }, { status: 401 });
     }
     // Check if User as the role
-    const hasRequiredRole = user.roles.some((role) => requiredRoles.includes(role.name));
+    // const hasRequiredRole = user.UserRoleMap.some((role) => requiredRoles.includes(role.updatedAt));
 
-    if (!hasRequiredRole) {
-      // Return Failure Message if as no access to the role
-      return NextResponse.json({ message: "Forbidden", status: 403 }, { status: 403 });
-    }
+    // if (!hasRequiredRole) {
+    //   // Return Failure Message if as no access to the role
+    //   return NextResponse.json({ message: "Forbidden", status: 403 }, { status: 403 });
+    // }
     // Return the function
     return handler(request, user);
   };
@@ -127,7 +130,7 @@ export async function verifySession(request: NextRequest) {
     }
     console.log(user, "user");
     // Return the User data
-    return NextResponse.json({ message: "Successfully data found", data: user, status: 201 });
+    return user;
   } catch (error) {
     console.log("Something went wrong in verify session", error);
     return NextResponse.json({ message: "Something went wrong in verify", status: 501 });

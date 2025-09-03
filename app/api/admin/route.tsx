@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withRole, JWTPayload } from "@/middleware/auth";
 
-async function handler(request: NextRequest, user: JWTPayload) {
+async function handler(request: NextRequest, user: unknown) {
   console.log("handler");
   return NextResponse.json({
     message: "Admin route accessed successfully",
     user: {
       id: user.id,
       email: user.email,
-      roles: user.roles,
+      roles: user.UserRoleMap,
     },
     status: 200,
   });

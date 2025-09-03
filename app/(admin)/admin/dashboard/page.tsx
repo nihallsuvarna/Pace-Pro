@@ -14,42 +14,28 @@ interface User {
 export default function AdminDashboard() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>({ email: "test@gmail.com", roles: [{ name: "test" }] });
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   console.log("enter to admin dashboard");
 
-  useEffect(() => {
-    // Fetch user data to verify admin access
-    const fetchUserData = async () => {
-      try {
-        const token = document.cookie
-          .split("; ")
-          .find((row) => row.startsWith("token="))
-          ?.split("=")[1];
+  // useEffect(() => {
+  //   // Fetch user data to verify admin access
+  //   const fetchUserData = async () => {
+  //     try {
+  //       const response = await axios.get("/api/admin");
 
-        if (!token) {
-          router.push("/");
-          return;
-        }
-
-        const response = await axios.get("/api/admin", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        if (response.status === 200) {
-          setUser((response.data as { user: User }).user);
-        }
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-        router.push("/");
-      } finally {
-        setLoading(false);
-      }
-    };
-    console.log("admin dashboard");
-    fetchUserData();
-  }, [router]);
+  //       if (response.status === 200) {
+  //         setUser((response.data as { user: User }).user);
+  //       }
+  //     } catch (error) {
+  //       console.error("Error fetching user data:", error);
+  //       router.push("/");
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+  //   console.log("admin dashboard");
+  //   fetchUserData();
+  // }, [router]);
 
   if (loading) {
     return <div className="flex items-center justify-center h-screen">Loading...</div>;

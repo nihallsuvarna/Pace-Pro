@@ -16,39 +16,39 @@ export default function DeveloperDashboard() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    // Fetch user data to verify developer access
-    const fetchUserData = async () => {
-      try {
-        const token = document.cookie
-          .split("; ")
-          .find((row) => row.startsWith("token="))
-          ?.split("=")[1];
+  //   useEffect(() => {
+  //     // Fetch user data to verify developer access
+  //     const fetchUserData = async () => {
+  //       try {
+  //         const userId = document.cookie
+  //           .split("; ")
+  //           .find((row) => row.startsWith("userId="))
+  //           ?.split("=")[1];
 
-        if (!token) {
-          router.push("/");
-          return;
-        }
+  //         if (!userId) {
+  //           router.push("/");
+  //           return;
+  //         }
 
-        const response = await axios.get("/api/developer", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        console.log(response, "response");
-        if (response.status === 200) {
-          setUser((response.data as { user: User }).user);
-        }
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-        router.push("/");
-      } finally {
-        setLoading(false);
-      }
-    };
+  //         const response = await axios.get("/api/developer", {
+  //           headers: {
+  //             Authorization: `Bearer ${userId}`,
+  //           },
+  //         });
+  //         console.log(response, "response");
+  //         if (response.status === 200) {
+  //           setUser((response.data as { user: User }).user);
+  //         }
+  //       } catch (error) {
+  //         console.error("Error fetching user data:", error);
+  //         router.push("/");
+  //       } finally {
+  //         setLoading(false);
+  //       }
+  //     };
 
-    fetchUserData();
-  }, [router]);
+  //     fetchUserData();
+  //   }, [router]);
 
   if (loading) {
     return <div className="flex items-center justify-center h-screen">Loading...</div>;
