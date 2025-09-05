@@ -12,6 +12,7 @@
   "dependencies": {
     "@fortawesome/free-solid-svg-icons": "^7.0.0",
     "@fortawesome/react-fontawesome": "^3.0.2",
+    "@material-tailwind/react": "^2.1.10",
     "@prisma/client": "^6.15.0",
     "@types/jsonwebtoken": "^9.0.10",
     "axios": "^1.11.0",

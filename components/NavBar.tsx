@@ -12,7 +12,7 @@ interface SideBarList {
 function NavBar({ sidebarList }: { sidebarList: SideBarList[] }) {
   const route = useRouter();
 
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
 
   // Helper function
   function handleNavigation(link: string) {
@@ -23,7 +23,13 @@ function NavBar({ sidebarList }: { sidebarList: SideBarList[] }) {
     }
   }
   return (
-    <div className="flex flex-col items-center justify-between p-2 border-r-1 border-[#ffffff33] ">
+    <div
+      className={`flex flex-col items-center justify-between p-2 border-r-1 border-[#ffffff33] transition-all duration-300 ease-in-out ${
+        open ? "w-[220px]" : "w-[60px]"
+      }`}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between p-2">
           <div className="text-lg font-bold text-[#df507b] flex gap-2">
@@ -31,14 +37,6 @@ function NavBar({ sidebarList }: { sidebarList: SideBarList[] }) {
               <FontAwesomeIcon icon={faPeopleGroup} />
             </span>
             {open && <span>Vrddhi-Pro</span>}
-          </div>
-          {/** Open Close Button */}
-          <div className="w-4 h-4 rounded bg-[#df507b] flex items-center justify-center cursor-pointer" onClick={() => setOpen(!open)}>
-            {open ? (
-              <FontAwesomeIcon icon={faChevronLeft} className="text-[10px]" />
-            ) : (
-              <FontAwesomeIcon icon={faChevronRight} className="text-[10px]" />
-            )}
           </div>
         </div>
         <div className="flex flex-col gap-4">
@@ -52,29 +50,6 @@ function NavBar({ sidebarList }: { sidebarList: SideBarList[] }) {
               {open && <div className="text-sm">{item.name}</div>}
             </div>
           ))}
-        </div>
-      </div>
-      <div className="flex flex-col gap-4">
-        <div className={`flex gap-2 ${open ? "w-[200px]" : "justify-center"} items-center px-3 py-2`}>
-          {/** Profile Image */}
-          <div className="w-8 h-8 rounded-full bg-[#df507b]"></div>
-          {open && (
-            <div>
-              <div className="text-[12px] font-bold text-[#4a8ecd]">Nihal L Suvarna</div>
-              <div className="text-[10px]">Admin Manger</div>
-            </div>
-          )}
-        </div>
-        {/** Logout */}
-        <div
-          key="Logout"
-          className={`flex gap-2 ${open ? "w-[200px]" : ""} cursor-pointer px-4 py-2 hover:bg-[#4a8ecd] hover:text-white rounded `}
-          onClick={() => handleNavigation("/admin/logout")}
-        >
-          <div className="w-4">
-            <FontAwesomeIcon icon={faSignOutAlt} />
-          </div>
-          {open && <div className="text-sm">Logout</div>}
         </div>
       </div>
     </div>

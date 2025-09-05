@@ -1,5 +1,3 @@
-"use server";
-
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
@@ -12,11 +10,16 @@ export interface JWTPayload {
     id: string;
     name: string;
     label: string;
-    iat: number;
-    uat: number;
+    createdAt: number;
+    updatedAt: number;
   }>;
-  iat: number;
-  exp: number;
+  createdAt: number;
+  updatedAt: number;
+  role: Array<{
+    id: number;
+    name: string;
+    label: string;
+  }> | null;
 }
 
 /**
@@ -57,8 +60,8 @@ export async function verifyJWT(request: NextRequest) {
 export function withAuth(handler: (request: NextRequest, user: unknown) => Promise<NextResponse> | NextResponse) {
   return async (request: NextRequest) => {
     // Check if the User is logged In
-    const user = await verifySession(request);
-
+    const user = await checkUserSession(request);
+    console.log(user, "withAuth");
     if (!user) {
       // Return Failure Message if not logged In
       return NextResponse.json({ message: "Unauthorized", status: 401 }, { status: 401 });
@@ -74,7 +77,7 @@ export function withAuth(handler: (request: NextRequest, user: unknown) => Promi
  * @param requiredRoles
  * @returns
  */
-export function withRole(handler: (request: NextRequest, user: unknown) => Promise<NextResponse> | NextResponse, requiredRoles: string[]) {
+export function withRole(handler: (request: NextRequest, user: JWTPayload) => Promise<NextResponse> | NextResponse, requiredRoles: string[]) {
   return async (request: NextRequest) => {
     // Check if User logged In
     const user = await checkUserSession(request);
@@ -84,14 +87,14 @@ export function withRole(handler: (request: NextRequest, user: unknown) => Promi
       return NextResponse.json({ message: "Unauthorized", status: 401 }, { status: 401 });
     }
     // Check if User as the role
-    // const hasRequiredRole = user.UserRoleMap.some((role) => requiredRoles.includes(role.updatedAt));
+    const hasRequiredRole = user.UserRoleMap.some((role) => requiredRoles.includes(role.role.name));
 
-    // if (!hasRequiredRole) {
-    //   // Return Failure Message if as no access to the role
-    //   return NextResponse.json({ message: "Forbidden", status: 403 }, { status: 403 });
-    // }
+    if (!hasRequiredRole) {
+      // Return Failure Message if as no access to the role
+      return NextResponse.json({ message: "Forbidden", status: 403 }, { status: 403 });
+    }
     // Return the function
-    return handler(request, user);
+    return handler(request, user as unknown as JWTPayload);
   };
 }
 

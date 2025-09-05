@@ -61,6 +61,13 @@ export async function POST(request: NextRequest) {
     path: "/",
   });
 
+  cookieStore.set("roles", JSON.stringify(roles), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24, // 1 day
+    path: "/",
+  });
+
   // Determine redirect URL based on user role
   let redirectUrl = "/developer/dashboard";
 

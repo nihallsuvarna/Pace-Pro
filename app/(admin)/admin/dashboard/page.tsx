@@ -17,25 +17,25 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(false);
   console.log("enter to admin dashboard");
 
-  // useEffect(() => {
-  //   // Fetch user data to verify admin access
-  //   const fetchUserData = async () => {
-  //     try {
-  //       const response = await axios.get("/api/admin");
-
-  //       if (response.status === 200) {
-  //         setUser((response.data as { user: User }).user);
-  //       }
-  //     } catch (error) {
-  //       console.error("Error fetching user data:", error);
-  //       router.push("/");
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-  //   console.log("admin dashboard");
-  //   fetchUserData();
-  // }, [router]);
+  useEffect(() => {
+    // Fetch user data to verify admin access
+    const fetchUserData = async () => {
+      try {
+        const response = await axios.get("/api/admin");
+        console.log(response, "response");
+        if (response.status === 200) {
+          setUser((response.data as { user: User }).user);
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+        setUser({ email: "test@gmail.com", roles: [{ name: "test" }] });
+      } finally {
+        setLoading(false);
+      }
+    };
+    console.log("admin dashboard");
+    fetchUserData();
+  }, [router]);
 
   if (loading) {
     return <div className="flex items-center justify-center h-screen">Loading...</div>;

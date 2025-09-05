@@ -14,7 +14,7 @@ interface User {
 export default function DeveloperDashboard() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   //   useEffect(() => {
   //     // Fetch user data to verify developer access
